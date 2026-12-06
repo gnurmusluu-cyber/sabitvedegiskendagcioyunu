@@ -1,0 +1,13 @@
+{
+  "rules": {
+    "kodZirvesi": {
+      "players": {
+        ".read": true,
+        ".write": true,
+        "$playerId": {
+          ".validate": "newData.hasChildren(['id', 'name', 'branch', 'station', 'score'])"
+        }
+      }
+    }
+  }
+}

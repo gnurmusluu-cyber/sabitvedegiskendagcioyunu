@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kod Zirvesi: Sabit ve Değişkenler Tırmanışı</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Üst Gezinme Çubuğu -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="brand-btn" id="home-logo-btn" title="Ana Ekrana Dön">
+        <span class="brand-icon">🏔️</span>
+        <div class="brand-text">
+          <h1>Kod Zirvesi</h1>
+          <small>Sabit ve Değişkenler Tırmanışı</small>
+        </div>
+      </button>
+      <span id="db-status-badge" class="db-badge">Bağlanıyor...</span>
+    </div>
+
+    <div class="topbar-right">
+      <button type="button" class="btn btn-nav" id="nav-leaderboard-btn">🏆 Liderlik Tablosu</button>
+      <button type="button" class="btn btn-nav btn-teacher" id="nav-teacher-btn">🎓 Öğretmen Paneli</button>
+      <button type="button" class="btn btn-sound" id="sound-toggle-btn" aria-pressed="true">🔊 Ses Açık</button>
+    </div>
+  </header>
+
+  <!-- Veritabanı Yapılandırma Uyarısı (Sadece ne Firebase ne de server.py bağlıysa görünür) -->
+  <div id="db-unconfigured-banner" class="db-warning-banner hidden">
+    <strong>⚠️ Kalıcı Bulut Veritabanı Bağlı Değil:</strong>
+    Bu oyun kesinlikle <code>localStorage</code> kullanmaz. Tüm ağlardan çok oyunculu yarışmak için
+    <code>js/firebase-config.js</code> dosyasına ücretsiz Firebase Realtime Database bilgilerinizi girin
+    veya yerel test için terminalde <code>python3 server.py</code> çalıştırın.
+  </div>
+
+  <!-- =========================================================
+       1. LOBİ & DAĞCI AVATAR STÜDYOSU EKRANI
+       ========================================================= -->
+  <main id="view-lobby" class="view-section lobby-view">
+    <div class="lobby-hero-banner">
+      <div class="hero-copy">
+        <span class="hero-pill">9. Sınıf Bilişim Teknolojileri • Çok Oyunculu Dağ Tırmanışı</span>
+        <h2>Sabitleri Çöz, Değişkenleri İsimlendir, <span class="highlight-text">Zirveye Bayrağını Dik!</span></h2>
+        <p>
+          15 tırmanış istasyonu, 3 halat hakkı, stratejik jokerler, kombo ateşi ve canlı sınıf liderlik tablosu!
+          Üyelik gerekmez — dağcını tasarla, şubeni seç ve hemen tırmanışa başla.
+        </p>
+        <div class="hero-quick-badges">
+          <span>🏔️ 15 İstasyon (3000m)</span>
+          <span>🔥 x2 / x3 Kombo Ateşi</span>
+          <span>🏅 4 Otomatik Rozet</span>
+          <span id="lobby-live-count">0 kayıtlı tırmanış</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="lobby-grid">
+      <!-- Sol: Dağcı Avatar Stüdyosu -->
+      <section class="card studio-card">
+        <div class="card-header">
+          <h3>🎨 Dağcı Avatar Stüdyosu</h3>
+          <span class="sub-chip">Canlı Önizleme</span>
+        </div>
+
+        <div class="avatar-stage">
+          <div class="avatar-stage-sky"></div>
+          <div id="avatar-studio-preview" class="avatar-preview-wrap"></div>
+          <div class="avatar-rock-pedestal"></div>
+        </div>
+
+        <div class="studio-controls">
+          <div class="control-group">
+            <label>Kıyafet Rengi</label>
+            <div id="avatar-color-options" class="swatch-grid"></div>
+          </div>
+          <div class="control-group">
+            <label>Başlık / Kask</label>
+            <div id="avatar-hat-options" class="option-pill-grid"></div>
+          </div>
+          <div class="control-group">
+            <label>Ekipman / Sırt Çantası</label>
+            <div id="avatar-gear-options" class="option-pill-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sağ: Öğrenci Girişi & Şube Seçimi -->
+      <section class="card entry-card">
+        <div class="card-header">
+          <h3>🧗 Tırmanışa Katıl</h3>
+          <span class="sub-chip">Üyelik Gerektirmez</span>
+        </div>
+
+        <form id="student-entry-form" class="entry-form" novalidate>
+          <div class="form-field">
+            <label for="student-name-input">Ad / Takma Ad</label>
+            <input
+              type="text"
+              id="student-name-input"
+              maxlength="24"
+              placeholder="Örn: Zeynep K. veya KodAvcisi"
+              autocomplete="off"
+              required
+            />
+          </div>
+
+          <div class="form-field">
+            <label>Şube veya Özel Oda Seç</label>
+            <div id="branch-selector-grid" class="branch-grid"></div>
+          </div>
+
+          <div id="custom-room-wrap" class="form-field hidden">
+            <label for="custom-room-input">Özel Oda Kodu</label>
+            <input
+              type="text"
+              id="custom-room-input"
+              maxlength="16"
+              placeholder="Örn: BILISIM2026"
+              autocomplete="off"
+            />
+          </div>
+
+          <div id="lobby-error" class="form-error" role="alert"></div>
+
+          <button type="submit" class="btn btn-primary btn-start-climb">
+            🚩 Tırmanışa Başla (0m → 3000m)
+          </button>
+        </form>
+
+        <div class="mini-rules-box">
+          <h4>⚡ Kısa Tırmanış Kuralları</h4>
+          <ul>
+            <li><strong>Doğru Kaya:</strong> Halat fırlatır ve +200m yukarı tırmanırsın.</li>
+            <li><strong>Kombo Ateşi:</strong> Üst üste 3 doğru <strong>x2</strong>, 5 doğru <strong>x3</strong> İrtifa Puanı!</li>
+            <li><strong>3 Halat Hakkı:</strong> Yanlış kaya kopar, 1 halat eksilir ve öğretici ipucu açılır.</li>
+            <li><strong>Jokerler:</strong> Oyun başına 1 kez <em>Çürük Kaya Dedektörü (50:50)</em> ve <em>Çelik Kanca (Kalkan)</em>!</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       2. AKTİF DAĞ TIRMANIŞI EKRANI
+       ========================================================= -->
+  <section id="view-game" class="view-section game-view hidden">
+    <!-- Üst Oyun HUD -->
+    <div class="game-hud">
+      <div class="hud-player">
+        <div id="hud-avatar" class="hud-avatar-slot"></div>
+        <div>
+          <div id="hud-player-name" class="hud-name">Dağcı</div>
+          <span id="hud-player-branch" class="branch-pill">9-A</span>
+        </div>
+      </div>
+
+      <div class="hud-progress-block">
+        <div class="hud-progress-top">
+          <span>İstasyon: <strong id="hud-station">0 / 15</strong></span>
+          <span id="hud-zone" class="hud-zone-tag">Ana Kamp</span>
+        </div>
+        <div class="hud-progress-track">
+          <div id="hud-progress-fill" class="hud-progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="hud-chip">
+          <small>İrtifa</small>
+          <strong id="hud-altitude">0m</strong>
+        </div>
+        <div class="hud-chip hud-chip-score">
+          <small>Puan</small>
+          <strong id="hud-score">0</strong>
+        </div>
+        <div id="hud-combo" class="hud-combo">Kombo: 0 (x1)</div>
+        <div class="hud-chip">
+          <small>Halatlar</small>
+          <div id="hud-ropes" class="hud-ropes"></div>
+        </div>
+        <div class="hud-chip">
+          <small>Süre</small>
+          <strong id="hud-timer">00:00</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kombo Ateşi Bildirimi -->
+    <div id="combo-fire-toast" class="combo-fire-toast" aria-live="polite"></div>
+
+    <!-- İki Sütunlu Sahne: Sol 2.5D Dağ, Sağ Soru & Kaya Tutamakları -->
+    <div class="game-stage-grid">
+      <div class="mountain-viewport-card">
+        <div id="mountain-scene-mount" class="mountain-scene-mount"></div>
+      </div>
+
+      <div class="climb-panel-card">
+        <div class="question-head">
+          <span id="question-category-badge" class="category-badge">Kategori</span>
+          <span id="question-station-tag" class="station-tag">İstasyon 1 / 15</span>
+        </div>
+
+        <h3 id="question-text" class="question-text">Soru yükleniyor...</h3>
+
+        <div class="rock-instruction">Tırmanmak için sağlam kaya tutamağını seç:</div>
+        <div id="rock-handholds-grid" class="rock-handholds-grid"></div>
+
+        <!-- Stratejik Jokerler -->
+        <div class="jokers-bar">
+          <button type="button" id="joker-5050-btn" class="joker-btn joker-5050">
+            <span class="joker-icon">🔍</span>
+            <div>
+              <strong>Çürük Kaya Dedektörü</strong>
+              <small>50:50 • 2 yanlış kayayı kırar</small>
+            </div>
+          </button>
+
+          <button type="button" id="joker-shield-btn" class="joker-btn joker-shield">
+            <span class="joker-icon">🛡️</span>
+            <div>
+              <strong>Çelik Kanca (Kalkan)</strong>
+              <small>Sonraki yanlışta düşmeyi engeller</small>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Öğretici İpucu Kartı (Yanlış Seçim / Kalkan Koruması) -->
+    <div id="tip-card-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+      <div class="tip-card-modal">
+        <div id="tip-card-badge" class="tip-badge">⚠️ Çürük Kaya Koptu!</div>
+        <h3 id="tip-card-title">Öğretici İpucu</h3>
+        <p id="tip-card-message" class="tip-card-message"></p>
+        <button type="button" id="tip-continue-btn" class="btn btn-primary">Devam Et →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       3. ZİRVE KUTLAMASI / KAMP ALANI SONUÇ EKRANI
+       ========================================================= -->
+  <section id="view-result" class="view-section result-view hidden">
+    <div id="result-hero-card" class="result-hero-card"></div>
+
+    <div class="result-actions-bar">
+      <button type="button" id="result-play-again-btn" class="btn btn-primary">🔄 Yeni Tırmanışa Başla</button>
+      <button type="button" id="result-lobby-btn" class="btn btn-secondary">🎨 Avatar & Şube Değiştir</button>
+    </div>
+
+    <div class="card leaderboard-card">
+      <div class="card-header">
+        <h3>🏆 Canlı Zirve Liderlik Tablosu</h3>
+        <span class="live-dot-badge"><span class="live-dot"></span> Kalıcı Bulut Sıralaması</span>
+      </div>
+      <div id="result-leaderboard-mount"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       4. BAĞIMSIZ LİDERLİK TABLOSU EKRANI
+       ========================================================= -->
+  <section id="view-leaderboard" class="view-section leaderboard-view hidden">
+    <div class="card leaderboard-card">
+      <div class="card-header">
+        <div>
+          <h3>🏆 Kod Zirvesi — Kalıcı Liderlik Tablosu</h3>
+          <small class="muted-note">Sayfa yenilense veya tarayıcı kapansa bile tüm skorlar ve rozetler kalıcı olarak saklanır.</small>
+        </div>
+        <button type="button" id="lb-back-btn" class="btn btn-secondary">← Geri Dön</button>
+      </div>
+      <div id="full-leaderboard-mount"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       5. ÖĞRETMEN PIN DOĞRULAMA MODALI (PIN: 1234)
+       ========================================================= -->
+  <div id="teacher-pin-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pin-title">
+    <div class="pin-modal-card">
+      <h3 id="pin-title">🎓 Öğretmen Kontrol Paneli</h3>
+      <p>Canlı akıllı tahta izleme, CSV/Excel raporlama ve sıfırlama işlemleri için öğretmen PIN kodunu girin.</p>
+      <form id="teacher-pin-form">
+        <input
+          type="password"
+          id="teacher-pin-input"
+          inputmode="numeric"
+          maxlength="8"
+          placeholder="PIN Kodu (1234)"
+          autocomplete="off"
+          required
+        />
+        <div id="teacher-pin-error" class="form-error"></div>
+        <div class="pin-actions">
+          <button type="button" id="teacher-pin-close" class="btn btn-ghost">İptal</button>
+          <button type="submit" class="btn btn-primary">Giriş Yap</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       6. ÖĞRETMEN KONTROL PANELİ (TAM EKRAN PROJEKSİYON)
+       ========================================================= -->
+  <div id="teacher-panel-view" class="teacher-overlay hidden"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
