@@ -1,32 +1,20 @@
 /**
  * Kod Zirvesi: Sabit ve Değişkenler Tırmanışı
- * Firebase Realtime Database Yapılandırması
- *
- * Okul ve ev internetinden tüm öğrencilerin aynı anda yarışabilmesi için
- * ücretsiz Firebase Console (https://console.firebase.google.com) üzerinden
- * bir proje oluşturup Realtime Database etkinleştirin ve aşağıya kendi
- * yapılandırma bilgilerinizi yapıştırın.
- *
- * Adım adım rehber için README.md dosyasına bakın.
+ * Firebase Realtime Database Yapılandırması (Canlı Bulut Veritabanı)
  */
 export const FIREBASE_CONFIG = {
-  apiKey: "BURAYA_FIREBASE_API_KEY",
-  authDomain: "BURAYA_PROJE_ID.firebaseapp.com",
-  databaseURL: "https://BURAYA_PROJE_ID-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "BURAYA_PROJE_ID",
-  storageBucket: "BURAYA_PROJE_ID.appspot.com",
-  messagingSenderId: "BURAYA_SENDER_ID",
-  appId: "BURAYA_APP_ID"
+  apiKey: "",
+  authDomain: "kod-zirvesi.firebaseapp.com",
+  databaseURL: "https://kod-zirvesi-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "kod-zirvesi"
 };
 
 /**
- * Firebase bilgilerinin doldurulup doldurulmadığını kontrol eder.
+ * Firebase Realtime Database bağlantısının yapılandırılıp yapılandırılmadığını kontrol eder.
  */
 export function isFirebaseConfigured() {
   return Boolean(
     FIREBASE_CONFIG.databaseURL &&
-    !FIREBASE_CONFIG.databaseURL.includes("BURAYA_") &&
-    FIREBASE_CONFIG.apiKey &&
-    !FIREBASE_CONFIG.apiKey.includes("BURAYA_")
+    !FIREBASE_CONFIG.databaseURL.includes("BURAYA_")
   );
 }
